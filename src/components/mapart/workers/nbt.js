@@ -399,14 +399,6 @@ class Map_NBT {
       }
     }
 
-    const flatBlackLayout =
-      optionValue_staircasing === MapModes.SCHEMATIC_NBT.staircaseModes.FLAT_BLACK.uniqueId
-        ? this.layoutFlatBlackColumn(mapColoursLayoutColumn)
-        : null;
-    if (flatBlackLayout !== null) {
-      currentHeight = flatBlackLayout.nooblineY;
-    }
-
     // initialize noobline; if block after noobline is transparent, there is no need for the noobline block for shading
     if (mapColoursLayoutColumn[0].colourSetId !== alphaColorIdx.toString()) {
       physicalColumn.push(this.returnPhysicalBlock(columnNumber, currentHeight, 0, "NOOBLINE_SCAFFOLD"));
@@ -418,9 +410,9 @@ class Map_NBT {
       const coloursLayoutBlock = mapColoursLayoutColumn[rowNumber];
 
       const previousHeight = currentHeight;
-      if (flatBlackLayout !== null) {
-        // Heights are precomputed so each non-black run is its own staircase and does not climb into black.
-        currentHeight = flatBlackLayout.y[rowNumber];
+      if (isFlatBlackColourSet(coloursLayoutBlock.colourSetId)) {
+        // Single-shade colours stay on the bottom layer instead of following the staircase.
+        currentHeight = 0;
       } else {
         switch (coloursLayoutBlock.tone) {
           case "dark": {
@@ -437,6 +429,9 @@ class Map_NBT {
           default: {
             throw new Error("Unknown tone type");
           }
+        }
+        if (optionValue_staircasing === MapModes.SCHEMATIC_NBT.staircaseModes.FLAT_BLACK.uniqueId && currentHeight < 0) {
+          currentHeight = 0;
         }
       }
 
@@ -659,94 +654,6 @@ class Map_NBT {
 
     this.NBT_json.value.blocks.value.value = this.NBT_json.value.blocks.value.value.concat(physicalColumn);
     this.columnHeightsCache.push(physicalColumn.reduce((a, b) => (a.pos.value.value[1] > b.pos.value.value[1] ? a : b)).pos.value.value[1]);
-  }
-
-  layoutFlatBlackColumn(column) {
-    // Each run of non-black blocks is its own staircase, shifted down onto y = 0.
-    // Black stays at y = 0, unless the block directly south of it is a dark shade:
-    // that block has to be lower than black, so black is placed one above it.
-    const flat = column.map((block) => isFlatBlackColourSet(block.colourSetId));
-    const y = new Array(column.length);
-    let index = 0;
-    while (index < column.length) {
-      if (flat[index]) {
-        y[index] = 0;
-        index++;
-        continue;
-      }
-      let end = index;
-      while (end < column.length && !flat[end]) {
-        end++;
-      }
-      let height = 0;
-      const segmentHeights = [];
-      for (let segmentIndex = index; segmentIndex < end; segmentIndex++) {
-        height += this.toneHeightDelta(column[segmentIndex].tone);
-        segmentHeights.push(height);
-      }
-      const minHeight = segmentHeights.reduce((lowest, value) => (value < lowest ? value : lowest), segmentHeights[0]);
-      const shift = minHeight < 0 ? -minHeight : 0;
-      for (let segmentIndex = index; segmentIndex < end; segmentIndex++) {
-        y[segmentIndex] = segmentHeights[segmentIndex - index] + shift;
-      }
-      index = end;
-    }
-
-    let nooblineY = 0;
-    for (let rowNumber = 0; rowNumber < column.length; rowNumber++) {
-      if (flat[rowNumber]) {
-        continue;
-      }
-      const northIsBlack = rowNumber > 0 && flat[rowNumber - 1];
-      const northIsNoobline = rowNumber === 0;
-      if (!northIsBlack && !northIsNoobline) {
-        continue;
-      }
-      let segmentEnd = rowNumber;
-      while (segmentEnd < column.length && !flat[segmentEnd]) {
-        segmentEnd++;
-      }
-      if (column[rowNumber].tone === "dark") {
-        // Sit this block on the floor when the rest of its staircase can come with it, so black only has to rise by one.
-        let lowestInSegment = y[rowNumber];
-        for (let segmentIndex = rowNumber + 1; segmentIndex < segmentEnd; segmentIndex++) {
-          if (y[segmentIndex] < lowestInSegment) {
-            lowestInSegment = y[segmentIndex];
-          }
-        }
-        const drop = Math.min(y[rowNumber], lowestInSegment);
-        if (drop > 0) {
-          for (let segmentIndex = rowNumber; segmentIndex < segmentEnd; segmentIndex++) {
-            y[segmentIndex] -= drop;
-          }
-        }
-        if (northIsBlack) {
-          y[rowNumber - 1] = y[rowNumber] + 1;
-        } else {
-          nooblineY = y[rowNumber] + 1;
-        }
-      } else if (column[rowNumber].tone === "light" && y[rowNumber] <= (northIsBlack ? y[rowNumber - 1] : nooblineY)) {
-        const floor = (northIsBlack ? y[rowNumber - 1] : nooblineY) + 1 - y[rowNumber];
-        for (let segmentIndex = rowNumber; segmentIndex < segmentEnd; segmentIndex++) {
-          y[segmentIndex] += floor;
-        }
-      }
-    }
-
-    return { y, nooblineY };
-  }
-
-  toneHeightDelta(tone) {
-    switch (tone) {
-      case "dark":
-        return -1;
-      case "light":
-        return 1;
-      case "normal":
-        return 0;
-      default:
-        throw new Error("Unknown tone type");
-    }
   }
 
   setNBT_json_blocks() {
