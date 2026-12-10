@@ -447,8 +447,10 @@ class MapartController extends Component {
       ([
         MapModes.SCHEMATIC_NBT.staircaseModes.CLASSIC.uniqueId,
         MapModes.SCHEMATIC_NBT.staircaseModes.VALLEY.uniqueId,
+        MapModes.SCHEMATIC_NBT.staircaseModes.FLAT_BLACK.uniqueId,
         MapModes.MAPDAT.staircaseModes.ON.uniqueId,
         MapModes.MAPDAT.staircaseModes.ON_UNOBTAINABLE.uniqueId,
+        MapModes.MAPDAT.staircaseModes.FLAT_BLACK.uniqueId,
       ].includes(optionValue_staircasing)
         ? "enabled"
         : "disabled") +
@@ -458,13 +460,18 @@ class MapartController extends Component {
         : "disabled") +
       "\n";
     let numberOfColoursExported = 0;
-    const toneKeysToExport = Object.values(Object.values(MapModes).find((mapMode) => mapMode.uniqueId === optionValue_modeNBTOrMapdat).staircaseModes).find(
-      (staircaseMode) => staircaseMode.uniqueId === optionValue_staircasing
-    ).toneKeys; // this .find stuff is annoying.
+    const staircaseMode = Object.values(Object.values(MapModes).find((mapMode) => mapMode.uniqueId === optionValue_modeNBTOrMapdat).staircaseModes).find(
+      (mode) => mode.uniqueId === optionValue_staircasing
+    );
     // TODO change from uniqueId to key
     for (const [selectedBlock_colourSetId, selectedBlock_blockId] of Object.entries(selectedBlocks)) {
       if (selectedBlock_blockId !== "-1") {
         let colours = coloursJSON[selectedBlock_colourSetId].tonesRGB;
+        const colourSet = coloursJSON[selectedBlock_colourSetId];
+        const toneKeysToExport =
+          staircaseMode.flatColourNames && staircaseMode.flatColourNames.indexOf(colourSet.colourName) !== -1
+            ? staircaseMode.flatToneKeys
+            : staircaseMode.toneKeys;
         for (const toneKeyToExport of toneKeysToExport) {
           numberOfColoursExported += 1;
           paletteText += "FF";

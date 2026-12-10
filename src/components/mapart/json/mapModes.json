@@ -21,6 +21,14 @@
         "toneKeys": ["dark", "normal", "light"],
         "extra": false
       },
+      "FLAT_BLACK": {
+        "uniqueId": 15,
+        "localeKey": "MAP-SETTINGS/3D/FLAT-BLACK",
+        "toneKeys": ["dark", "normal", "light"],
+        "flatColourNames": ["Black Wool"],
+        "flatToneKeys": ["normal"],
+        "extra": false
+      },
       "FULL_DARK": {
         "uniqueId": 3,
         "localeKey": "MAP-SETTINGS/3D/FULL-DARK",
@@ -67,6 +75,14 @@
         "uniqueId": 7,
         "localeKey": "MAP-SETTINGS/3D/ON-UNOBTAINABLE",
         "toneKeys": ["dark", "normal", "light", "unobtainable"],
+        "extra": false
+      },
+      "FLAT_BLACK": {
+        "uniqueId": 16,
+        "localeKey": "MAP-SETTINGS/3D/FLAT-BLACK",
+        "toneKeys": ["dark", "normal", "light"],
+        "flatColourNames": ["Black Wool"],
+        "flatToneKeys": ["normal"],
         "extra": false
       },
       "FULL_DARK": {

@@ -19,6 +19,26 @@ class BlockSelection extends Component {
     return `rgb(${RGBArray.join(", ")})`;
   }
 
+  getStaircaseMode = () => {
+    const { optionValue_staircasing } = this.props;
+    for (const mapMode of Object.values(MapModes)) {
+      for (const staircaseMode of Object.values(mapMode.staircaseModes)) {
+        if (staircaseMode.uniqueId === optionValue_staircasing) {
+          return staircaseMode;
+        }
+      }
+    }
+    return null;
+  };
+
+  toneKeysForColourSet = (colourSet) => {
+    const staircaseMode = this.getStaircaseMode();
+    if (staircaseMode.flatColourNames && staircaseMode.flatColourNames.indexOf(colourSet.colourName) !== -1) {
+      return staircaseMode.flatToneKeys;
+    }
+    return staircaseMode.toneKeys;
+  };
+
   getColourSetBox = (colourSet) => {
     const { optionValue_staircasing } = this.props;
     let background;
@@ -34,6 +54,17 @@ class BlockSelection extends Component {
         background = `linear-gradient(${this.cssRGB(colourSet.tonesRGB.dark)} 33%, ${this.cssRGB(colourSet.tonesRGB.normal)} 33%, ${this.cssRGB(
           colourSet.tonesRGB.normal
         )} 66%, ${this.cssRGB(colourSet.tonesRGB.light)} 66%)`;
+        break;
+      }
+      case MapModes.SCHEMATIC_NBT.staircaseModes.FLAT_BLACK.uniqueId:
+      case MapModes.MAPDAT.staircaseModes.FLAT_BLACK.uniqueId: {
+        if (this.toneKeysForColourSet(colourSet).length === 1) {
+          background = this.cssRGB(colourSet.tonesRGB.normal);
+        } else {
+          background = `linear-gradient(${this.cssRGB(colourSet.tonesRGB.dark)} 33%, ${this.cssRGB(colourSet.tonesRGB.normal)} 33%, ${this.cssRGB(
+            colourSet.tonesRGB.normal
+          )} 66%, ${this.cssRGB(colourSet.tonesRGB.light)} 66%)`;
+        }
         break;
       }
       case MapModes.MAPDAT.staircaseModes.ON_UNOBTAINABLE.uniqueId: {
@@ -85,6 +116,27 @@ class BlockSelection extends Component {
   getColourSetTones = (colourSetId, colourSet, disabledTones, onToggleColourTone) => {
     const { optionValue_staircasing } = this.props;
     switch (optionValue_staircasing) {
+      case MapModes.SCHEMATIC_NBT.staircaseModes.FLAT_BLACK.uniqueId:
+        if (this.toneKeysForColourSet(colourSet).indexOf("dark") === -1) {
+          return (
+            <React.Fragment>
+              <Tooltip tooltipText="NORMAL SHADE">
+                <div
+                  className="colourSetBox"
+                  onClick={() => onToggleColourTone(colourSetId, "normal")}
+                  style={{
+                    background: this.cssRGB(colourSet.tonesRGB.normal),
+                    cursor: "pointer",
+                    ...(!disabledTones[colourSetId].has("normal") && {
+                      filter: "drop-shadow(0 0 4px #658968)"
+                    })
+                  }}
+                />
+              </Tooltip>
+            </React.Fragment>
+          );
+        }
+        // falls through
       case MapModes.SCHEMATIC_NBT.staircaseModes.CLASSIC.uniqueId:
       case MapModes.SCHEMATIC_NBT.staircaseModes.VALLEY.uniqueId:
         return (

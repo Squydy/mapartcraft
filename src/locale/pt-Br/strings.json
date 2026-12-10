@@ -95,6 +95,7 @@
       "OFF": "Desligado (2D)",
       "CLASSIC": "Ligado (Clássico)",
       "VALLEY": "Ligado (Vale)",
+      "FLAT-BLACK": null,
       "FULL-DARK": "Escuro",
       "FULL-LIGHT": "Claro",
       "ON": "Ligado",

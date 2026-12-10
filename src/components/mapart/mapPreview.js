@@ -124,6 +124,7 @@ class MapPreview extends Component {
         case MapModes.SCHEMATIC_NBT.staircaseModes.OFF.uniqueId:
         case MapModes.SCHEMATIC_NBT.staircaseModes.CLASSIC.uniqueId:
         case MapModes.SCHEMATIC_NBT.staircaseModes.VALLEY.uniqueId:
+        case MapModes.SCHEMATIC_NBT.staircaseModes.FLAT_BLACK.uniqueId:
         case MapModes.MAPDAT.staircaseModes.OFF.uniqueId: {
           if (!disabledTones[colourSetId].has("normal"))
             coloursRGB_colourSet.push(colourSet.tonesRGB.normal);
@@ -146,12 +147,16 @@ class MapPreview extends Component {
             coloursRGB_colourSet.push(colourSet.tonesRGB.unobtainable);
           break;
         }
-        case MapModes.MAPDAT.staircaseModes.ON.uniqueId: {
-          if (!disabledTones[colourSetId].has("dark"))
+        case MapModes.MAPDAT.staircaseModes.ON.uniqueId:
+        case MapModes.MAPDAT.staircaseModes.FLAT_BLACK.uniqueId: {
+          const flatBlackOnly =
+            optionValue_staircasing === MapModes.MAPDAT.staircaseModes.FLAT_BLACK.uniqueId &&
+            MapModes.MAPDAT.staircaseModes.FLAT_BLACK.flatColourNames.indexOf(colourSet.colourName) !== -1;
+          if (!flatBlackOnly && !disabledTones[colourSetId].has("dark"))
             coloursRGB_colourSet.push(colourSet.tonesRGB.dark);
           if (!disabledTones[colourSetId].has("normal"))
             coloursRGB_colourSet.push(colourSet.tonesRGB.normal);
-          if (!disabledTones[colourSetId].has("light"))
+          if (!flatBlackOnly && !disabledTones[colourSetId].has("light"))
             coloursRGB_colourSet.push(colourSet.tonesRGB.light);
           break;
         }

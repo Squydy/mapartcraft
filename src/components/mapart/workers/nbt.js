@@ -375,6 +375,7 @@ class Map_NBT {
       }
       case MapModes.SCHEMATIC_NBT.staircaseModes.CLASSIC.uniqueId:
       case MapModes.SCHEMATIC_NBT.staircaseModes.VALLEY.uniqueId:
+      case MapModes.SCHEMATIC_NBT.staircaseModes.FLAT_BLACK.uniqueId:
       case MapModes.SCHEMATIC_NBT.staircaseModes.UPWARDS_ONLY.uniqueId:
       case MapModes.SCHEMATIC_NBT.staircaseModes.REVERSE_UPWARDS_ONLY.uniqueId: {
         // this doesn't matter
@@ -568,6 +569,7 @@ class Map_NBT {
 
     switch (optionValue_staircasing) {
       case MapModes.SCHEMATIC_NBT.staircaseModes.VALLEY.uniqueId:
+      case MapModes.SCHEMATIC_NBT.staircaseModes.FLAT_BLACK.uniqueId:
       case MapModes.SCHEMATIC_NBT.staircaseModes.UPWARDS_ONLY.uniqueId:
       case MapModes.SCHEMATIC_NBT.staircaseModes.REVERSE_UPWARDS_ONLY.uniqueId: {
         let plateaus = [{ startIndex: 0, endIndex: 0 }];

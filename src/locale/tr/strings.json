@@ -95,6 +95,7 @@
       "OFF": "Kapalı (2D)",
       "CLASSIC": "Açık (Klasik)",
       "VALLEY": "Açık (Vadi Modu)",
+      "FLAT-BLACK": null,
       "FULL-DARK": "Full-Karanlık",
       "FULL-LIGHT": "Full-Aydınlık",
       "ON": "Açık",

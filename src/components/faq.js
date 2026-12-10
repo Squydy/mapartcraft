@@ -122,7 +122,7 @@ function FAQ(props) {
         <img alt="classicVsValley.png" src={IMG_ClassicVsValley} style={{"maxWidth": "75%"}}></img>
       </div>
       <p>
-        More staircasing modes can be enabled from the <em>Extras</em> settings tab.
+        More staircasing modes can be enabled from the <em>Extras</em> settings tab. Flat Black staircases every colour except the black set (black wool, black concrete, basalt, and the other blocks that share that map colour). Those blocks use only the normal shade, so they stay at the same height as the block to the north and do not form steps of their own. The rest of the map is built the same way as Valley.
       </p>
 
       <b>Better color?</b>

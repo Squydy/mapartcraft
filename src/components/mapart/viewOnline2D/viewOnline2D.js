@@ -152,8 +152,10 @@ class ViewOnline2D extends Component {
           [
             MapModes.SCHEMATIC_NBT.staircaseModes.CLASSIC.uniqueId,
             MapModes.SCHEMATIC_NBT.staircaseModes.VALLEY.uniqueId,
+            MapModes.SCHEMATIC_NBT.staircaseModes.FLAT_BLACK.uniqueId,
             MapModes.MAPDAT.staircaseModes.ON.uniqueId,
             MapModes.MAPDAT.staircaseModes.ON_UNOBTAINABLE.uniqueId,
+            MapModes.MAPDAT.staircaseModes.FLAT_BLACK.uniqueId,
           ].includes(optionValue_staircasing)
         ) {
           if (int_colourSetId !== this.alphaColorIdx) {

@@ -425,6 +425,14 @@ function findClosest2ColourSetIdAndToneAndRGBTo(pixelRGB) {
   }
 }
 
+function toneKeysForColourSet(staircaseMode, colourSet) {
+  // Flat colours (Flat Black) stay on one shade so they do not step up or down.
+  if (staircaseMode.flatColourNames && staircaseMode.flatColourNames.indexOf(colourSet.colourName) !== -1) {
+    return staircaseMode.flatToneKeys;
+  }
+  return staircaseMode.toneKeys;
+}
+
 function setupColourSetsToUse() {
   let colourSetIdsToUse = []; // get selected colour sets
   Object.keys(selectedBlocks).forEach((key) => {
@@ -434,13 +442,13 @@ function setupColourSetsToUse() {
   });
 
   // now get appropriate shades
-  const toneKeys = Object.values(Object.values(MapModes).find((mapMode) => mapMode.uniqueId === optionValue_modeNBTOrMapdat).staircaseModes).find(
-    (staircaseMode) => staircaseMode.uniqueId === optionValue_staircasing
-  ).toneKeys;
+  const staircaseMode = Object.values(Object.values(MapModes).find((mapMode) => mapMode.uniqueId === optionValue_modeNBTOrMapdat).staircaseModes).find(
+    (mode) => mode.uniqueId === optionValue_staircasing
+  );
 
   for (const colourSetId of colourSetIdsToUse) {
     let tonesRGB = {};
-    for (const toneKey of toneKeys) {
+    for (const toneKey of toneKeysForColourSet(staircaseMode, coloursJSON[colourSetId])) {
       if (disabledTones[colourSetId].has(toneKey))
         continue;
 
