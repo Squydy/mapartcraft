@@ -410,20 +410,28 @@ class Map_NBT {
       const coloursLayoutBlock = mapColoursLayoutColumn[rowNumber];
 
       const previousHeight = currentHeight;
-      switch (coloursLayoutBlock.tone) {
-        case "dark": {
-          currentHeight -= 1;
-          break;
+      if (isFlatBlackColourSet(coloursLayoutBlock.colourSetId)) {
+        // Single-shade colours stay on the bottom layer instead of following the staircase.
+        currentHeight = 0;
+      } else {
+        switch (coloursLayoutBlock.tone) {
+          case "dark": {
+            currentHeight -= 1;
+            break;
+          }
+          case "normal": {
+            break;
+          }
+          case "light": {
+            currentHeight += 1;
+            break;
+          }
+          default: {
+            throw new Error("Unknown tone type");
+          }
         }
-        case "normal": {
-          break;
-        }
-        case "light": {
-          currentHeight += 1;
-          break;
-        }
-        default: {
-          throw new Error("Unknown tone type");
+        if (optionValue_staircasing === MapModes.SCHEMATIC_NBT.staircaseModes.FLAT_BLACK.uniqueId && currentHeight < 0) {
+          currentHeight = 0;
         }
       }
 
@@ -550,6 +558,11 @@ class Map_NBT {
       }
     }
 
+    if (optionValue_staircasing === MapModes.SCHEMATIC_NBT.staircaseModes.FLAT_BLACK.uniqueId) {
+      // Supports that would sit under the floor are omitted so y = 0 stays the bottom of the schematic.
+      physicalColumn = physicalColumn.filter((block) => block.pos.value.value[1] >= 0);
+    }
+
     // sort in terms of z and y, necessary for determining when a plateau has finished in valley mode, and correct noobline heights in map preview
     physicalColumn.sort((elt1, elt2) => {
       if (elt1.pos.value.value[2] < elt2.pos.value.value[2]) {
@@ -569,7 +582,6 @@ class Map_NBT {
 
     switch (optionValue_staircasing) {
       case MapModes.SCHEMATIC_NBT.staircaseModes.VALLEY.uniqueId:
-      case MapModes.SCHEMATIC_NBT.staircaseModes.FLAT_BLACK.uniqueId:
       case MapModes.SCHEMATIC_NBT.staircaseModes.UPWARDS_ONLY.uniqueId:
       case MapModes.SCHEMATIC_NBT.staircaseModes.REVERSE_UPWARDS_ONLY.uniqueId: {
         let plateaus = [{ startIndex: 0, endIndex: 0 }];
@@ -630,6 +642,7 @@ class Map_NBT {
         break;
       }
       case MapModes.SCHEMATIC_NBT.staircaseModes.OFF.uniqueId:
+      case MapModes.SCHEMATIC_NBT.staircaseModes.FLAT_BLACK.uniqueId:
       case MapModes.SCHEMATIC_NBT.staircaseModes.FULL_DARK.uniqueId:
       case MapModes.SCHEMATIC_NBT.staircaseModes.FULL_LIGHT.uniqueId: {
         break;
@@ -803,6 +816,17 @@ function exactRGBToColourSetIdAndTone(pixelRGB) {
   } else {
     return exactColourCache.get(0); // transparent
   }
+}
+
+function isFlatBlackColourSet(colourSetId) {
+  if (optionValue_staircasing !== MapModes.SCHEMATIC_NBT.staircaseModes.FLAT_BLACK.uniqueId) {
+    return false;
+  }
+  const colourSet = coloursJSON[colourSetId];
+  if (colourSet === undefined) {
+    return false;
+  }
+  return MapModes.SCHEMATIC_NBT.staircaseModes.FLAT_BLACK.flatColourNames.indexOf(colourSet.colourName) !== -1;
 }
 
 function isSupportBlockMandatoryForColourSetIdAndTone(colourSetIdAndTone) {
