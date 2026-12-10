@@ -399,6 +399,14 @@ class Map_NBT {
       }
     }
 
+    const flatBlackHeights =
+      optionValue_staircasing === MapModes.SCHEMATIC_NBT.staircaseModes.FLAT_BLACK.uniqueId
+        ? this.computeFlatBlackHeights(mapColoursLayoutColumn)
+        : null;
+    if (flatBlackHeights !== null) {
+      currentHeight = flatBlackHeights.noobline;
+    }
+
     // initialize noobline; if block after noobline is transparent, there is no need for the noobline block for shading
     if (mapColoursLayoutColumn[0].colourSetId !== alphaColorIdx.toString()) {
       physicalColumn.push(this.returnPhysicalBlock(columnNumber, currentHeight, 0, "NOOBLINE_SCAFFOLD"));
@@ -410,9 +418,8 @@ class Map_NBT {
       const coloursLayoutBlock = mapColoursLayoutColumn[rowNumber];
 
       const previousHeight = currentHeight;
-      if (isFlatBlackColourSet(coloursLayoutBlock.colourSetId)) {
-        // Single-shade colours stay on the bottom layer instead of following the staircase.
-        currentHeight = 0;
+      if (flatBlackHeights !== null) {
+        currentHeight = flatBlackHeights.rows[rowNumber];
       } else {
         switch (coloursLayoutBlock.tone) {
           case "dark": {
@@ -429,9 +436,6 @@ class Map_NBT {
           default: {
             throw new Error("Unknown tone type");
           }
-        }
-        if (optionValue_staircasing === MapModes.SCHEMATIC_NBT.staircaseModes.FLAT_BLACK.uniqueId && currentHeight < 0) {
-          currentHeight = 0;
         }
       }
 
@@ -654,6 +658,79 @@ class Map_NBT {
 
     this.NBT_json.value.blocks.value.value = this.NBT_json.value.blocks.value.value.concat(physicalColumn);
     this.columnHeightsCache.push(physicalColumn.reduce((a, b) => (a.pos.value.value[1] > b.pos.value.value[1] ? a : b)).pos.value.value[1]);
+  }
+
+  toneHeightDelta(tone) {
+    switch (tone) {
+      case "dark":
+        return -1;
+      case "light":
+        return 1;
+      case "normal":
+        return 0;
+      default:
+        throw new Error("Unknown tone type");
+    }
+  }
+
+  computeFlatBlackHeights(column) {
+    // Non-black runs are separate staircases sitting just above the floor.
+    // Black stays at y = 0, except the black block directly north of a colour,
+    // which is raised so that colour's shade is still correct.
+    const flat = column.map((block) => isFlatBlackColourSet(block.colourSetId));
+    const y = new Array(column.length);
+    let index = 0;
+    while (index < column.length) {
+      if (flat[index]) {
+        y[index] = 0;
+        index++;
+        continue;
+      }
+      let end = index;
+      while (end < column.length && !flat[end]) {
+        end++;
+      }
+      let height = 0;
+      const segment = [];
+      for (let segmentIndex = index; segmentIndex < end; segmentIndex++) {
+        height += this.toneHeightDelta(column[segmentIndex].tone);
+        segment.push(height);
+      }
+      let minHeight = segment[0];
+      for (let segmentIndex = 1; segmentIndex < segment.length; segmentIndex++) {
+        if (segment[segmentIndex] < minHeight) {
+          minHeight = segment[segmentIndex];
+        }
+      }
+      const shift = 1 - minHeight;
+      for (let segmentIndex = index; segmentIndex < end; segmentIndex++) {
+        y[segmentIndex] = segment[segmentIndex - index] + shift;
+      }
+      if (index > 0 && flat[index - 1]) {
+        const tone = column[index].tone;
+        if (tone === "dark") {
+          y[index - 1] = y[index] + 1;
+        } else if (tone === "normal") {
+          y[index - 1] = y[index];
+        } else if (tone === "light" && y[index] <= y[index - 1]) {
+          const raise = y[index - 1] + 1 - y[index];
+          for (let segmentIndex = index; segmentIndex < end; segmentIndex++) {
+            y[segmentIndex] += raise;
+          }
+        }
+      }
+      index = end;
+    }
+
+    let noobline = 0;
+    if (column.length > 0 && !flat[0]) {
+      if (column[0].tone === "dark") {
+        noobline = y[0] + 1;
+      } else if (column[0].tone === "normal") {
+        noobline = y[0];
+      }
+    }
+    return { rows: y, noobline };
   }
 
   setNBT_json_blocks() {

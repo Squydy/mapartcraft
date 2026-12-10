@@ -122,7 +122,7 @@ function FAQ(props) {
         <img alt="classicVsValley.png" src={IMG_ClassicVsValley} style={{"maxWidth": "75%"}}></img>
       </div>
       <p>
-        More staircasing modes can be enabled from the <em>Extras</em> settings tab. Flat Black staircases every colour except the black set (black wool, black concrete, basalt, and the other blocks that share that map colour). Those blocks use only the normal shade and are all placed on the bottom layer of the schematic, at y = 0. Every other colour is staircased above that floor.
+        More staircasing modes can be enabled from the <em>Extras</em> settings tab. Flat Black keeps the black set (black wool, black concrete, basalt, and the other blocks that share that map colour) on one shade at the bottom of the schematic. Other colours form their own staircases on that floor, instead of one slope that runs through the black. A black block is raised only when it is directly north of another colour and that colour needs it higher to keep its shade.
       </p>
 
       <b>Better color?</b>
